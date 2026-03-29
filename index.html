@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar System</title>
+  <script src="script/aframe.min.js"></script>
+  <script>
+    // Base: Mercury's period is 88 days. We use Mercury's angular speed of 0.02.
+    // Other speeds are scaled by (Mercury period / planet period).
+    const planetSpeeds = {
+      Mercury: 0.02,                      // period: 88 days
+      Venus: 0.02 * (88/225),               // period: 225 days
+      Earth: 0.02 * (88/365),               // period: 365 days
+      Mars:  0.02 * (88/687),               // period: 687 days
+      Jupiter: 0.02 * (88/4333),            // period: 4333 days
+      Saturn:  0.02 * (88/10759),           // period: 10759 days
+      Uranus:  0.02 * (88/30687),           // period: 30687 days
+      Neptune: 0.02 * (88/60190)            // period: 60190 days
+    };
+
+    function revolvePlanet(planet, radius, speed) {
+      let angle = 0;
+      setInterval(() => {
+        angle += speed;
+        const x = radius * Math.sin(angle);
+        const z = radius * Math.cos(angle);
+        planet.setAttribute("position", { x: x, y: 0, z: z });
+      }, 50);
+    }
+
+    function revolveMoon(moon, radius, speed) {
+      let angle = 0;
+      setInterval(() => {
+        angle += speed;
+        const x = radius * Math.sin(angle);
+        const z = radius * Math.cos(angle);
+        moon.setAttribute("position", { x: x, y: 0, z: z });
+      }, 50);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Define each planet's orbit radius (arbitrary scale)
+      const planets = [
+        { id: "Mercury", radius: 4, speed: planetSpeeds.Mercury },
+        { id: "Venus",   radius: 5.9, speed: planetSpeeds.Venus },
+        { id: "Earth",   radius: 8.5, speed: planetSpeeds.Earth },
+        { id: "Mars",    radius: 11, speed: planetSpeeds.Mars },
+        { id: "Jupiter", radius: 14.3, speed: planetSpeeds.Jupiter },
+        { id: "Saturn",  radius: 18.5, speed: planetSpeeds.Saturn },
+        { id: "Uranus",  radius: 21, speed: planetSpeeds.Uranus },
+        { id: "Neptune", radius: 24.4, speed: planetSpeeds.Neptune },
+      ];
+
+      planets.forEach(planetData => {
+        const planet = document.getElementById(planetData.id);
+        if (planet) {
+          revolvePlanet(planet, planetData.radius, planetData.speed);
+        } else {
+          console.error(`Planet with ID ${planetData.id} not found!`);
+        }
+      });
+
+      // Adjust moon's speed as needed; here we use 0.06 arbitrarily.
+      const moon = document.getElementById("Moon");
+      if (moon) {
+        revolveMoon(moon, 0.7, 0.06);
+      } else {
+        console.error("Moon not found!");
+      }
+    });
+  </script>
+</head>
+<body>
+  <a-scene>
+    <!-- Assets -->
+    <a-assets>
+      <img src="texture/2k_sun.jpg" id="sun">
+      <img src="texture/2k_mercury.jpg" id="mercury">
+      <img src="texture/2k_venus_atmosphere.jpg" id="venus atmosphere">
+      <img src="texture/2k_venus_surface.jpg" id="venus">
+      <img src="texture/2k_earth_daymap.jpg" id="earth">
+      <img src="texture/2k_earth_normal_map.tif" id="earth_map">
+      <img src="texture/2k_moon.jpg" id="moon">
+      <img src="texture/2k_mars.jpg" id="mars">
+      <img src="texture/2k_jupiter.jpg" id="jupiter">
+      <img src="texture/2k_saturn.jpg" id="saturn">
+      <img src="texture/2k_saturn_ring_alpha.png" id="saturn ring">
+      <img src="texture/2k_uranus.jpg" id="uranus">
+      <img src="texture/2k_neptune.jpg" id="neptune">
+      <img src="texture/2k_stars_milky_way.jpg" id="milky way">
+      <img src="texture/2k_stars.jpg" id="stars">
+    </a-assets>
+
+    <!-- Sky -->
+    <a-sky src="#milky way" normal-map="#stars" rotation="0 -90 0"></a-sky>
+
+    <!-- Sun -->
+    <a-sphere src="#sun" color="yellow" radius="3.4"></a-sphere>
+
+    <!-- Mercury -->
+    <a-sphere id="Mercury"
+              color="transparent"
+              src="#mercury"
+              radius="0.19"
+              position="4 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Mercury -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="4"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Venus -->
+    <a-sphere id="Venus"
+              color="transparent"
+              src="#venus"
+              radius="0.25"
+              position="5.9 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 10000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Venus -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="5.9"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Earth with Moon as child -->
+    <a-sphere id="Earth"
+              material="src: #earth; normal-map: #earth_map; normal-texture-repeat: 1 1; scale: 1 1 1"
+              color="transparent"
+              radius="0.295"
+              position="8.5 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+      <!-- Moon -->
+      <a-sphere color="transparent"
+                id="Moon"
+                src="#moon"
+                radius="0.12"
+                position="1 1 0"
+                animation="property: rotation; to: 0 360 0; loop: true; dur: 30000; easing: linear">
+      </a-sphere>
+    </a-sphere>
+    <!-- Orbit for Earth -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="8.5"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Mars -->
+    <a-sphere id="Mars"
+              color="transparent"
+              src="#mars"
+              radius="0.2"
+              position="11 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 40000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Mars -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="11"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Jupiter -->
+    <a-sphere id="Jupiter"
+              color="transparent"
+              src="#jupiter"
+              radius="1"
+              position="14.3 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Jupiter -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="14.3"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Saturn -->
+    <a-sphere id="Saturn"
+              src="#saturn"
+              color="transparent"
+              repeat="3 3"
+              radius="0.7"
+              position="18.5 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+      <!-- Saturn Rings -->
+      <a-ring src="#saturn ring"
+              radius-inner="1"
+              radius-outer="1.5"
+              rotation="60 0 0"
+              side="double">
+      </a-ring>
+    </a-sphere>
+    <!-- Orbit for Saturn -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="18.5"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Uranus -->
+    <a-sphere id="Uranus"
+              color="transparent"
+              src="#uranus"
+              repeat="4 4"
+              radius="0.55"
+              position="21 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Uranus -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="21"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Neptune -->
+    <a-sphere id="Neptune"
+              src="#neptune"
+              radius="0.3"
+              color="transparent"
+              repeat="2 2"
+              position="24.4 0 0"
+              animation="property: rotation; to: 0 360 0; loop: true; dur: 20000; easing: linear">
+    </a-sphere>
+    <!-- Orbit for Neptune -->
+    <a-torus color="#fff"
+             rotation="90 0 0"
+             radius="24.4"
+             radius-tubular="0.01"
+             arc="360"
+             segments-tubular="128">
+    </a-torus>
+
+    <!-- Camera: repositioned further back for a broader view -->
+    <a-camera position="0 10 40" look-controls></a-camera>
+  </a-scene>
+</body>
+</html>
